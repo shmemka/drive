@@ -1,3 +1,11 @@
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = 'https://dnwjxdjftgvefvneipdu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_kzVnnN6jAzngm2pOtqA6SQ_z8muenY3';
+const BUCKET = 'drive';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
 const fileInput = document.getElementById('file-input');
 const dropzone = document.getElementById('dropzone');
 const desktopUploadBtn = document.getElementById('desktop-upload-btn');
@@ -15,7 +23,7 @@ const toastRegion = document.getElementById('toast-region');
 const srStatus = document.getElementById('sr-status');
 
 let allFiles = [];
-let pendingDeleteId = null;
+let pendingDeleteKey = null;
 
 // Safari fallback for <dialog closedby="any">
 if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -35,6 +43,34 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
   });
 }
 
+function toBase64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(b64) {
+  const padded = b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4);
+  const binary = atob(padded);
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function encodeStorageKey(filename) {
+  return `${Date.now()}__${toBase64Url(filename)}`;
+}
+
+function decodeStorageKey(key) {
+  const match = key.match(/^\d+__([A-Za-z0-9_-]+)$/);
+  if (!match) return key;
+  try {
+    return fromBase64Url(match[1]);
+  } catch {
+    return key;
+  }
+}
+
 function pluralFiles(n) {
   const mod10 = n % 10;
   const mod100 = n % 100;
@@ -51,6 +87,7 @@ function formatSize(bytes) {
 }
 
 function formatDate(iso) {
+  if (!iso) return '';
   const date = new Date(iso);
   const now = new Date();
   const sameDay = date.toDateString() === now.toDateString();
@@ -106,10 +143,17 @@ function showToast(message) {
   }, 3200);
 }
 
+function getDownloadUrl(storageKey, displayName) {
+  const { data } = supabase.storage.from(BUCKET).getPublicUrl(storageKey, {
+    download: displayName,
+  });
+  return data.publicUrl;
+}
+
 function renderFiles() {
   const query = searchInput.value.trim().toLowerCase();
   const filtered = query
-    ? allFiles.filter((f) => f.name.toLowerCase().includes(query))
+    ? allFiles.filter((f) => f.displayName.toLowerCase().includes(query))
     : allFiles;
 
   fileCount.textContent = pluralFiles(allFiles.length);
@@ -129,11 +173,13 @@ function renderFiles() {
     const info = document.createElement('div');
     info.className = 'file-info';
 
+    const downloadHref = getDownloadUrl(file.key, file.displayName);
+
     const link = document.createElement('a');
     link.className = 'file-name';
-    link.href = `/api/files/${encodeURIComponent(file.id)}/download`;
-    link.download = file.name;
-    link.textContent = file.name;
+    link.href = downloadHref;
+    link.download = file.displayName;
+    link.textContent = file.displayName;
 
     const meta = document.createElement('span');
     meta.className = 'file-meta';
@@ -146,19 +192,19 @@ function renderFiles() {
 
     const dlBtn = document.createElement('a');
     dlBtn.className = 'icon-btn';
-    dlBtn.href = `/api/files/${encodeURIComponent(file.id)}/download`;
-    dlBtn.download = file.name;
-    dlBtn.setAttribute('aria-label', `Скачать ${file.name}`);
+    dlBtn.href = downloadHref;
+    dlBtn.download = file.displayName;
+    dlBtn.setAttribute('aria-label', `Скачать ${file.displayName}`);
     dlBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4V16M12 16L7.5 11.5M12 16L16.5 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V18.5C4 19.6046 4.89543 20.5 6 20.5H18C19.1046 20.5 20 19.6046 20 18.5V17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'icon-btn is-delete';
-    delBtn.setAttribute('aria-label', `Удалить ${file.name}`);
+    delBtn.setAttribute('aria-label', `Удалить ${file.displayName}`);
     delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
     delBtn.addEventListener('click', () => {
-      pendingDeleteId = file.id;
-      deleteDialogName.textContent = file.name;
+      pendingDeleteKey = file.key;
+      deleteDialogName.textContent = file.displayName;
       deleteDialog.showModal();
     });
 
@@ -170,10 +216,21 @@ function renderFiles() {
 
 async function fetchFiles() {
   try {
-    const res = await fetch('/api/files', { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
-    allFiles = Array.isArray(data.files) ? data.files : [];
+    const { data, error } = await supabase.storage
+      .from(BUCKET)
+      .list('', { limit: 200, sortBy: { column: 'created_at', order: 'desc' } });
+
+    if (error || !Array.isArray(data)) return;
+
+    allFiles = data
+      .filter((item) => item.name && item.id)
+      .map((item) => ({
+        key: item.name,
+        displayName: decodeStorageKey(item.name),
+        size: item.metadata?.size ?? 0,
+        mimeType: item.metadata?.mimetype ?? '',
+        createdAt: item.created_at,
+      }));
     renderFiles();
   } catch {
     // ignore transient polling errors
@@ -207,10 +264,13 @@ function uploadSingleFile(file) {
     item.append(head, bar);
     uploadQueue.appendChild(item);
 
+    const key = encodeStorageKey(file.name);
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api/files');
-    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
+    xhr.open('POST', `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${key}`);
+    xhr.setRequestHeader('apikey', SUPABASE_KEY);
+    xhr.setRequestHeader('Authorization', `Bearer ${SUPABASE_KEY}`);
     xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.setRequestHeader('x-upsert', 'true');
 
     xhr.upload.addEventListener('progress', (e) => {
       if (e.lengthComputable) {
@@ -287,13 +347,13 @@ searchInput.addEventListener('input', renderFiles);
 deleteDialog.addEventListener('close', async () => {
   const action = deleteDialog.returnValue;
   deleteDialog.returnValue = '';
-  if (action === 'confirm' && pendingDeleteId) {
-    const id = pendingDeleteId;
-    pendingDeleteId = null;
+  if (action === 'confirm' && pendingDeleteKey) {
+    const key = pendingDeleteKey;
+    pendingDeleteKey = null;
     try {
-      const res = await fetch(`/api/files/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      if (res.ok) {
-        allFiles = allFiles.filter((f) => f.id !== id);
+      const { error } = await supabase.storage.from(BUCKET).remove([key]);
+      if (!error) {
+        allFiles = allFiles.filter((f) => f.key !== key);
         renderFiles();
         showToast('Файл удалён');
       } else {
@@ -303,7 +363,7 @@ deleteDialog.addEventListener('close', async () => {
       showToast('Ошибка сети при удалении');
     }
   } else {
-    pendingDeleteId = null;
+    pendingDeleteKey = null;
   }
 });
 
