@@ -203,13 +203,13 @@ function renderFiles() {
     dlBtn.href = downloadHref;
     dlBtn.download = file.displayName;
     dlBtn.setAttribute('aria-label', `Скачать ${file.displayName}`);
-    dlBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.5V15M12 15L8.25 11.25M12 15L15.75 11.25" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.5C5 18.1569 6.34315 19.5 8 19.5H16C17.6569 19.5 19 18.1569 19 16.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`;
+    dlBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.789 5.104c-.426.324-.64.907-.42 1.485c.258.674.764 1.294 1.33 1.774c.572.485 1.288.897 2.05 1.087c.164.042.338.042.503 0c.76-.19 1.477-.602 2.049-1.087c.566-.48 1.072-1.1 1.33-1.774c.22-.578.006-1.16-.42-1.485a1.38 1.38 0 0 0-1.328-.181A7 7 0 0 1 8 5.197V1a1 1 0 0 0-2 0v4.197a7 7 0 0 1-.883-.274a1.38 1.38 0 0 0-1.328.181m-1.79 5.344a1 1 0 1 0-2 0v.834c0 .742.327 1.43.87 1.921a2.95 2.95 0 0 0 1.976.746h8.31c.723 0 1.436-.258 1.975-.746c.544-.49.87-1.18.87-1.921v-.834a1 1 0 1 0-2 0v.834a.6.6 0 0 1-.21.437a.95.95 0 0 1-.635.23h-8.31a.95.95 0 0 1-.635-.23a.6.6 0 0 1-.211-.437z" clip-rule="evenodd"/></svg>`;
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'icon-btn is-delete';
     delBtn.setAttribute('aria-label', `Удалить ${file.displayName}`);
-    delBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7.5H18M9.5 7.5V5.8C9.5 4.80589 10.3059 4 11.3 4H12.7C13.6941 4 14.5 4.80589 14.5 5.8V7.5M8.5 7.5L9.1 17.6C9.17 18.78 10.15 19.7 11.33 19.7H12.67C13.85 19.7 14.83 18.78 14.9 17.6L15.5 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1.926.25C1.148.25.478.85.454 1.657c-.071 2.341.06 6.84.926 9.988c.373 1.36 1.665 2.105 2.974 2.105h5.292c1.308 0 2.6-.746 2.974-2.105c.865-3.148.997-7.647.926-9.988A1.46 1.46 0 0 0 12.074.25zM9.74 7.594a.625.625 0 0 1 .324.822a3.257 3.257 0 0 1-4.358 1.659l-.389.54a.625.625 0 0 1-1.127-.28c-.072-.535-.08-1.502-.046-1.995a.625.625 0 0 1 1.171-.258c.143.261.343.487.583.662a2.007 2.007 0 0 0 3.02-.826a.625.625 0 0 1 .822-.324M4.178 5.335a.625.625 0 1 0 1.146.498a2.007 2.007 0 0 1 3.603-.164a.625.625 0 0 0 1.171-.258c.034-.493.026-1.46-.046-1.995A.625.625 0 0 0 8.9 3.171l-.325.524a3.257 3.257 0 0 0-4.398 1.64" clip-rule="evenodd"/></svg>`;
     delBtn.addEventListener('click', () => {
       pendingDeleteKey = file.key;
       deleteDialogName.textContent = file.displayName;
