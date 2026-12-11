@@ -162,9 +162,10 @@ function renderFiles() {
   noResults.hidden = allFiles.length === 0 || filtered.length > 0;
 
   fileList.innerHTML = '';
-  for (const file of filtered) {
+  filtered.forEach((file, index) => {
     const li = document.createElement('li');
     li.className = 'file-row';
+    li.style.setProperty('--i', index);
 
     const icon = document.createElement('div');
     icon.className = 'file-icon';
@@ -218,7 +219,7 @@ function renderFiles() {
     actions.append(dlBtn, delBtn);
     li.append(icon, info, actions);
     fileList.appendChild(li);
-  }
+  });
 }
 
 async function fetchFiles() {

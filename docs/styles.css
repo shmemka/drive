@@ -43,6 +43,18 @@ body {
   max-width: 680px;
   margin-inline: auto;
   padding: 48px 20px 64px;
+  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .header {
@@ -125,12 +137,17 @@ body {
 
 .dropzone-icon {
   color: var(--text-muted);
-  transition: color 0.15s ease;
+  transition: color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dropzone:hover .dropzone-icon,
+.dropzone:hover .dropzone-icon {
+  color: var(--text);
+  transform: translateY(-2px);
+}
+
 .dropzone.is-dragover .dropzone-icon {
   color: var(--text);
+  transform: translateY(-4px) scale(1.08);
 }
 
 .dropzone-text strong {
@@ -150,6 +167,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
+  animation: rowIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .upload-item-head {
@@ -254,7 +272,19 @@ progress::-moz-progress-bar {
   padding: 12px 8px;
   border-bottom: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  transition: background-color 0.12s ease;
+  transition: background-color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: rowIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) calc(min(var(--i, 0), 8) * 30ms) both;
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .file-row:hover {
@@ -271,6 +301,12 @@ progress::-moz-progress-bar {
   background: var(--bg);
   border: 1px solid var(--border);
   overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.file-row:hover .file-icon {
+  transform: scale(1.05);
+  border-color: var(--border-strong);
 }
 
 .file-thumb {
@@ -327,7 +363,11 @@ progress::-moz-progress-bar {
   color: var(--text-secondary);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
 }
 
 .icon-btn:hover {
@@ -356,6 +396,26 @@ dialog {
   background: var(--bg);
   color: var(--text);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.08);
+  opacity: 0;
+  transform: scale(0.96) translateY(6px);
+  transition:
+    opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    display 0.2s,
+    overlay 0.2s;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
 }
 
 dialog:modal {
@@ -363,10 +423,28 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 0.25);
-  backdrop-filter: blur(2px);
+  background: rgb(0 0 0 / 0);
+  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition:
+    background-color 0.2s ease,
+    backdrop-filter 0.2s ease,
+    display 0.2s,
+    overlay 0.2s;
+  transition-behavior: allow-discrete;
+}
+
+dialog[open]::backdrop {
+  background: rgb(0 0 0 / 0.25);
+  backdrop-filter: blur(2px);
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0px);
+  }
 }
 
 .dialog-body {
@@ -451,6 +529,26 @@ dialog::backdrop {
   font-size: 13px;
   pointer-events: auto;
   max-width: min(320px, calc(100vw - 32px));
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    display 0.22s,
+    overlay 0.22s;
+  transition-behavior: allow-discrete;
+}
+
+.toast[popover]:is(:popover-open, .\:popover-open) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .toast[popover]:is(:popover-open, .\:popover-open) {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .toast-close {
@@ -533,6 +631,8 @@ dialog::backdrop {
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
