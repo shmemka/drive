@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Drive</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-title">
+        <h1>Drive</h1>
+        <span id="file-count" class="count" aria-live="polite">0 файлов</span>
+      </div>
+      <button type="button" id="desktop-upload-btn" class="btn-primary desktop-only">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3.25V12.75M3.25 8H12.75" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>Загрузить</span>
+      </button>
+    </header>
+
+    <main>
+      <input type="file" id="file-input" multiple hidden>
+
+      <button type="button" id="dropzone" class="dropzone" aria-label="Выбрать или перетащить файлы для загрузки">
+        <svg class="dropzone-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 16.5V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="dropzone-text">Перетащите файлы или <strong>выберите</strong></span>
+      </button>
+
+      <section id="upload-queue" class="upload-queue" aria-label="Загрузка файлов" hidden></section>
+
+      <search id="search-wrap" class="search-wrap" hidden>
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Поиск файлов…"
+            aria-label="Поиск файлов"
+          >
+        </div>
+      </search>
+
+      <section aria-label="Список файлов">
+        <ul id="file-list" class="file-list"></ul>
+        <p id="empty-state" class="empty-state" hidden>Пока нет файлов</p>
+        <p id="no-results" class="empty-state" hidden>Ничего не найдено</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="mobile-fab-wrap mobile-only">
+    <button type="button" id="mobile-upload-btn" class="btn-primary btn-fab">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 16.5V18C4 19.1046 4.89543 20 6 20H18C19.1046 20 20 19.1046 20 18V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span>Загрузить файл</span>
+    </button>
+  </div>
+
+  <dialog id="delete-dialog" closedby="any" aria-labelledby="delete-dialog-title">
+    <form method="dialog" class="dialog-body">
+      <h1 id="delete-dialog-title">Удалить файл?</h1>
+      <p id="delete-dialog-name" class="dialog-filename"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn-ghost" autofocus>Отмена</button>
+        <button type="submit" value="confirm" class="btn-danger">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" role="region" aria-label="Уведомления"></div>
+  <div id="sr-status" class="sr-only" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
