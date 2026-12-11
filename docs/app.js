@@ -168,7 +168,14 @@ function renderFiles() {
 
     const icon = document.createElement('div');
     icon.className = 'file-icon';
-    icon.innerHTML = fileIconSvg(file.mimeType);
+    const thumb = document.createElement('img');
+    thumb.className = 'file-thumb';
+    thumb.src = './file-icon.jpg';
+    thumb.alt = '';
+    thumb.width = 38;
+    thumb.height = 38;
+    thumb.loading = 'lazy';
+    icon.appendChild(thumb);
 
     const info = document.createElement('div');
     info.className = 'file-info';
@@ -195,13 +202,13 @@ function renderFiles() {
     dlBtn.href = downloadHref;
     dlBtn.download = file.displayName;
     dlBtn.setAttribute('aria-label', `Скачать ${file.displayName}`);
-    dlBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4V16M12 16L7.5 11.5M12 16L16.5 11.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V18.5C4 19.6046 4.89543 20.5 6 20.5H18C19.1046 20.5 20 19.6046 20 18.5V17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+    dlBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.5V15M12 15L8.25 11.25M12 15L15.75 11.25" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16.5C5 18.1569 6.34315 19.5 8 19.5H16C17.6569 19.5 19 18.1569 19 16.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`;
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'icon-btn is-delete';
     delBtn.setAttribute('aria-label', `Удалить ${file.displayName}`);
-    delBtn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+    delBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7.5H18M9.5 7.5V5.8C9.5 4.80589 10.3059 4 11.3 4H12.7C13.6941 4 14.5 4.80589 14.5 5.8V7.5M8.5 7.5L9.1 17.6C9.17 18.78 10.15 19.7 11.33 19.7H12.67C13.85 19.7 14.83 18.78 14.9 17.6L15.5 7.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     delBtn.addEventListener('click', () => {
       pendingDeleteKey = file.key;
       deleteDialogName.textContent = file.displayName;
