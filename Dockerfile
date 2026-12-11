@@ -1,7 +1,7 @@
 FROM node:22-alpine
 WORKDIR /app
 COPY package.json server.js ./
-COPY public ./public
+COPY docs ./docs
 ENV PORT=3000
 ENV UPLOAD_DIR=/app/uploads
 VOLUME ["/app/uploads"]

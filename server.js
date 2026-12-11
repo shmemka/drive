@@ -7,7 +7,7 @@ import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_PUBLIC_DIR = path.join(__dirname, 'public');
+const DEFAULT_PUBLIC_DIR = path.join(__dirname, 'docs');
 const DEFAULT_UPLOAD_DIR = process.env.UPLOAD_DIR
   ? path.resolve(process.env.UPLOAD_DIR)
   : path.join(__dirname, 'uploads');
